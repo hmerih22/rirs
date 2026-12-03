@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Read(./.env.test)",
+      "Read(./.env.production)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git reset --hard *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Edit(./backend/prisma/migrations/**)",
+      "Edit(./backend/prisma/schema.prisma)",
+      "Edit(./.github/workflows/**)",
+      "Edit(./docker-compose.yml)",
+      "Edit(./**/Dockerfile*)",
+      "Edit(./.env.example)",
+      "Edit(./**/package.json)",
+      "Edit(./docs/adr/0*.md)"
+    ]
+  }
+}

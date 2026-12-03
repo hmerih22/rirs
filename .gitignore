@@ -42,3 +42,5 @@ pids/
 
 .DS_Store
 Thumbs.db
+# osebne nastavitve Claude Code
+.claude/settings.local.json
