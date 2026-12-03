@@ -26,5 +26,15 @@
       "Edit(./**/package.json)",
       "Edit(./docs/adr/0*.md)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/lint-changed.mjs" }
+        ]
+      }
+    ]
   }
 }
