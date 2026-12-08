@@ -10,7 +10,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `backend/src/common/messages.ts` (`loans.notFound`, skupina `extensions`), `backend/src/common/dates.ts` (`formatSlDate`)
    - Testi: `backend/src/common/dates.spec.ts`: `formatSlDate('2026-10-27')` → `27. 10. 2026`.
 
-3. [ ] **Pravila podaljšanja `ExtensionPolicy`**
+3. [x] **Pravila podaljšanja `ExtensionPolicy`**
    - Datoteke: `backend/src/my-library/extension-policy.ts`, `backend/src/my-library/my-library.module.ts`
    - Testi: `backend/src/my-library/extension-policy.spec.ts`: AC1 (nov rok od trenutnega roka), AC2/AC3 (meja 1 in 2 iz nastavitev, besedilo s `plural()`), AC4a (čakajoča rezervacija), AC4b (rok včeraj zavrne, danes dovoli), vrstni red kršitev, `extension_days` iz nastavitev.
 
