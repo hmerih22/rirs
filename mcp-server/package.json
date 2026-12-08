@@ -1,0 +1,26 @@
+{
+  "name": "librarium-mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP strežnik, prek katerega agent uporablja knjižnico Librarium",
+  "type": "module",
+  "bin": {
+    "librarium-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
