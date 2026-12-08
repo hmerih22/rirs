@@ -91,5 +91,6 @@ Claude Code zaganjaj iz korena repozitorija, ker hooki uporabljajo relativne pot
 | `.claude/skills/pisanje-testov/` | konvencije za enotne, e2e in frontend teste |
 | `.claude/skills/nova-stran/` | postopek za novo stran ali komponento |
 | `.claude/skills/nov-adr/` | postopek in predloga za nov ADR |
-| `.mcp.json` | MCP strežnik Playwright za preverjanje frontenda v brskalniku |
+| `.mcp.json` | MCP strežnika: Playwright (brskalnik) in **librarium** (`mcp-server/`, agent uporablja aplikacijo kot bralec) |
+| `mcp-server/` | lasten MCP strežnik z orodji za katalog, izposoje, podaljšanje in rezervacijo; navodila v `mcp-server/README.md` |
 | `docs/specs/001-podaljsanje-izposoje/` | primer specifikacijskega toka: `spec.md`, `plan.md`, `tasks.md` |
