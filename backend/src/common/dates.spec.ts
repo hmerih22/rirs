@@ -1,6 +1,7 @@
 import {
   addDays,
   diffDays,
+  formatSlDate,
   fromDbDate,
   toDbDate,
   todayInLjubljana,
@@ -68,5 +69,10 @@ describe('dates', () => {
   it('fromDbDate vrne datum iz baze kot YYYY-MM-DD', () => {
     expect(fromDbDate(toDbDate('2026-10-12'))).toBe('2026-10-12');
     expect(fromDbDate(toDbDate('1903-01-24'))).toBe('1903-01-24');
+  });
+
+  it('formatSlDate oblikuje datum brez vodilnih ničel', () => {
+    expect(formatSlDate('2026-10-27')).toBe('27. 10. 2026');
+    expect(formatSlDate('2026-01-05')).toBe('5. 1. 2026');
   });
 });

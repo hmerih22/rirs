@@ -6,7 +6,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `backend/src/settings/settings.service.ts`
    - Testi: `backend/src/settings/settings.service.spec.ts`: privzete vrednosti vsebujejo `extensionDays: 7`, `maxExtensions: 2`; `max_extensions` sprejme 1 in 2, zavrne 0, 3 in `abc`; `extension_days` zavrne 0.
 
-2. [ ] **Sporočila in oblikovanje datuma**
+2. [x] **Sporočila in oblikovanje datuma**
    - Datoteke: `backend/src/common/messages.ts` (`loans.notFound`, skupina `extensions`), `backend/src/common/dates.ts` (`formatSlDate`)
    - Testi: `backend/src/common/dates.spec.ts`: `formatSlDate('2026-10-27')` → `27. 10. 2026`.
 
