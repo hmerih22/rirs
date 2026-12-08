@@ -103,3 +103,15 @@ Delo poteka v ločeni veji in gre v `main` prek pull requesta. Veja `main` je za
 - `src/generated/`: ustvarjena koda, se ne ureja ročno.
 
 Nikoli ne zapisuj gesel, žetonov ali naslovov baze v kodo ali dokumentacijo.
+
+
+## Varnostne omejitve in hooki
+
+Nastavljene so v `.claude/settings.json` in veljajo za vse, ki delajo s Claude Code v tem repozitoriju.
+
+- **Prepovedano** (`permissions.deny`): branje in urejanje `.env`, `.env.local`, `.env.test`, `.env.production`, branje zasebnih ključev (`*.pem`, `*.key`), `rm -rf`, `git push --force` / `-f` / `--force-with-lease` in `git reset --hard`.
+- **Zahteva potrditev** (`permissions.ask`): `git push`, urejanje migracij, `schema.prisma`, `.github/workflows/`, `docker-compose.yml`, `Dockerfile*`, `.env.example`, `package.json` in obstoječih ADR-jev.
+- **Hook pred ukazom** (`.claude/hooks/guard-commands.mjs`, `PreToolUse` za Bash in PowerShell): blokira nevarne ukaze tudi v drugačnem zapisu, npr. `rm -r -f`, `Remove-Item -Recurse -Force`, `git push origin +main`, `git clean -f` ali `Get-Content .env`.
+- **Hook po urejanju** (`.claude/hooks/lint-changed.mjs`, `PostToolUse` za Edit in Write): za spremenjeno datoteko `.ts`/`.tsx`/`.js` v `backend/` ali `frontend/` zažene `eslint --fix` (v backendu tudi Prettier). Napake, ki jih ne popravi sam, vrne agentu, ki jih mora popraviti. Napak ne utišaj z `eslint-disable`.
+
+Hooka ne nadomestita celotnega preverjanja: pred oddajo vseeno poženi ukaze iz poglavja »Preden oddaš spremembo«. Claude Code zaganjaj iz korena repozitorija, ker hooka uporabljata relativno pot.

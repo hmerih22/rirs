@@ -27,7 +27,15 @@
       "Edit(./docs/adr/0*.md)"
     ]
   },
-  "hooks": {
+    "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/guard-commands.mjs" }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write",
