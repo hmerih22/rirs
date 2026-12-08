@@ -26,7 +26,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `frontend/src/features/me/types.ts`, `frontend/src/features/me/hooks.ts` (`useExtendLoan`), `frontend/src/features/me/extension.ts`
    - Testi: `frontend/tests/extension.test.ts`: »Podaljšano N od M« (AC1, AC2), oznake gumba za vse razloge (AC3, AC4b).
 
-7. [ ] **Frontend: gumb Podaljšaj v Moja knjižnica**
+7. [x] **Frontend: gumb Podaljšaj v Moja knjižnica**
    - Datoteke: `frontend/src/features/me/ExtendButton.tsx`, `frontend/src/features/me/LoanTable.tsx`
    - Testi: brez novih (komponenta); preverjanje v nalogi 8.
 
