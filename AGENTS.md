@@ -115,3 +115,7 @@ Nastavljene so v `.claude/settings.json` in veljajo za vse, ki delajo s Claude C
 - **Hook po urejanju** (`.claude/hooks/lint-changed.mjs`, `PostToolUse` za Edit in Write): za spremenjeno datoteko `.ts`/`.tsx`/`.js` v `backend/` ali `frontend/` zažene `eslint --fix` (v backendu tudi Prettier). Napake, ki jih ne popravi sam, vrne agentu, ki jih mora popraviti. Napak ne utišaj z `eslint-disable`.
 
 Hooka ne nadomestita celotnega preverjanja: pred oddajo vseeno poženi ukaze iz poglavja »Preden oddaš spremembo«. Claude Code zaganjaj iz korena repozitorija, ker hooka uporabljata relativno pot.
+
+## MCP
+
+V `.mcp.json` je strežnik **Playwright** (brskalnik). Uporabi ga za preverjanje sprememb v frontendu: odpri `http://localhost:3000`, se prijavi z demo uporabnikom iz `LOKALNI-ZAGON.md` (geslo `librarium-demo`), preveri stanja in naredi posnetek. Aplikacija mora teči (`docker compose up` ali `npm run dev`). Strežnik ne potrebuje gesel ali žetonov.
