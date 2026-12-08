@@ -18,7 +18,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `backend/src/my-library/my-library.service.ts`, `backend/src/my-library/dto/my-loan.dto.ts`, `backend/src/my-library/dto/extension.dto.ts`
    - Testi: `backend/src/my-library/my-library.service.spec.ts`: zaklep `FOR UPDATE` pred branjem in posodobitvijo (edini test sočasnosti), iskanje z `memberId` brez `RETURNED` → `NotFoundException` (AC5), štetje samo `WAITING` rezervacij drugih članov (AC4a), kršitev → `ConflictException` brez `update` (AC3, AC4), uspeh → nov rok in `increment: 1` (AC1), `loans()` vrne `extensionCount`, `maxExtensions`, `extensionBlockedBy`.
 
-5. [ ] **Končna točka `POST /me/loans/:id/extend` in e2e**
+5. [x] **Končna točka `POST /me/loans/:id/extend` in e2e**
    - Datoteke: `backend/src/my-library/my-library.controller.ts`, `backend/test/factories.ts` (`extensionCount` v `createLoan`), `docs/04-arhitektura-in-tehnoloski-sklad.md`
    - Testi: `backend/test/extensions.e2e-spec.ts`: AC1–AC6, meje iz nastavitev, nespremenjen rok ob zavrnitvi (brez testa sočasnosti); `backend/test/my-library.e2e-spec.ts`: nova polja v `GET /me/loans`.
 

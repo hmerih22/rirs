@@ -31,6 +31,9 @@ interface MyLoan {
   dueDate: string;
   isOverdue: boolean;
   dueSoon: boolean;
+  extensionCount: number;
+  maxExtensions: number;
+  extensionBlockedBy: string | null;
 }
 
 interface MyReservationItem {
@@ -120,6 +123,7 @@ describe('US-06 Moja knjižnica', () => {
     memberId: string,
     data: {
       dueDate?: string;
+      extensionCount?: number;
       status?: LoanStatus;
       fineAmount?: string;
       finePaid?: boolean;
@@ -216,6 +220,61 @@ describe('US-06 Moja knjižnica', () => {
           overdueDays: 0,
           fine: '0.00',
           dueSoon: false,
+          extensionCount: 0,
+          maxExtensions: 2,
+          extensionBlockedBy: null,
+        },
+      ]);
+    });
+
+    it('US-08: vrne število podaljšanj, mejo in razlog, zakaj podaljšanje ni mogoče', async () => {
+      await addLoan(maja.member.id, { dueDate: '2026-10-11' }, 'Zamujena');
+      await addLoan(
+        maja.member.id,
+        { dueDate: '2026-10-14', extensionCount: 2 },
+        'Izčrpana',
+      );
+      const { book } = await addLoan(
+        maja.member.id,
+        { dueDate: '2026-10-16', extensionCount: 1 },
+        'Rezervirana',
+      );
+      await addReservation(janez.member.id, book.id);
+      await addLoan(maja.member.id, { dueDate: '2026-10-20' }, 'Prosta');
+
+      expect(
+        (await myLoans()).map(
+          ({ dueDate, extensionCount, maxExtensions, extensionBlockedBy }) => ({
+            dueDate,
+            extensionCount,
+            maxExtensions,
+            extensionBlockedBy,
+          }),
+        ),
+      ).toEqual([
+        {
+          dueDate: '2026-10-11',
+          extensionCount: 0,
+          maxExtensions: 2,
+          extensionBlockedBy: 'OVERDUE',
+        },
+        {
+          dueDate: '2026-10-14',
+          extensionCount: 2,
+          maxExtensions: 2,
+          extensionBlockedBy: 'MAX_EXTENSIONS',
+        },
+        {
+          dueDate: '2026-10-16',
+          extensionCount: 1,
+          maxExtensions: 2,
+          extensionBlockedBy: 'WAITING_RESERVATION',
+        },
+        {
+          dueDate: '2026-10-20',
+          extensionCount: 0,
+          maxExtensions: 2,
+          extensionBlockedBy: null,
         },
       ]);
     });
