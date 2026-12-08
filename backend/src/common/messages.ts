@@ -104,8 +104,7 @@ export const Messages = {
       `Izposoje ni mogoče več podaljšati, ${plural(max, ['doseženo je', 'dosežena sta', 'dosežena so', 'doseženih je'])} ${max} ${plural(max, ['podaljšanje', 'podaljšanji', 'podaljšanja', 'podaljšanj'])}.`,
     waitingReservation:
       'Izposoje ni mogoče podaljšati, ker naslov čaka drug bralec.',
-    overdue:
-      'Zamujene izposoje ni mogoče podaljšati. Knjigo vrni v knjižnici.',
+    overdue: 'Zamujene izposoje ni mogoče podaljšati. Knjigo vrni v knjižnici.',
   },
   returns: {
     notOnLoan: (inv: string) => `Izvod ${inv} ni izposojen`,
