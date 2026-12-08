@@ -80,6 +80,7 @@ Pomembni ADR-ji: `0010` poslovna pravila so v backendu, `0011` izposoja in vrač
 - **Novo poslovno pravilo ali storitev** dobi enotne teste ob kodi (`*.spec.ts`).
 - **Delovna mapa:** ostani v korenu repozitorija. Ukaze za posamezen del poganjaj z `npm --prefix backend run lint` ali `(cd backend && npm test)`, ne s trajnim `cd`.
 - **Urejanje datotek:** uporabljaj orodji Edit in Write, ne `sed` ali lastnih skript za popravke, da se sproži hook za ESLint. Formatter poganjaj samo na spremenjenih datotekah, ne na celi mapi.
+- **Konci vrstic:** delovna kopija je na Windows (CRLF). Če `git status` v Linux lupini pokaže skoraj vse datoteke kot spremenjene, je vzrok konec vrstice: nastavi `git config core.autocrlf true`, ne commitaj teh sprememb.
 
 ## Preden oddaš spremembo
 
