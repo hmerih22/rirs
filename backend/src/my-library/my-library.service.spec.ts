@@ -1,9 +1,11 @@
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { toDbDate } from '../common/dates';
 import { FineCalculator } from '../fines/fine-calculator';
 import { MembersService } from '../members/members.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ReservationQueueService } from '../reservations/reservation-queue.service';
 import { Settings, SettingsService } from '../settings/settings.service';
+import { ExtensionPolicy } from './extension-policy';
 import { MyLibraryService } from './my-library.service';
 
 const TODAY = '2026-10-12';
@@ -47,12 +49,14 @@ function setup({
           id: `loan-${i}`,
           loanedOn: toDbDate('2026-09-16'),
           dueDate: toDbDate(dueDate),
-          copy: { book },
+          extensionCount: 0,
+          copy: { bookId: book.id, book },
         })),
       ),
     },
     reservation: {
       count: jest.fn().mockResolvedValue(activeReservations),
+      groupBy: jest.fn().mockResolvedValue([]),
     },
   };
   const members = {
@@ -70,6 +74,7 @@ function setup({
     new FineCalculator(),
     members as unknown as MembersService,
     {} as ReservationQueueService,
+    new ExtensionPolicy(),
   );
   return { service, prisma, members };
 }
@@ -94,6 +99,9 @@ describe('US-06 MyLibraryService', () => {
           overdueDays: 0,
           fine: '0.00',
           dueSoon: false,
+          extensionCount: 0,
+          maxExtensions: 2,
+          extensionBlockedBy: null,
         },
       ]);
       expect(prisma.loan.findMany).toHaveBeenCalledWith(
@@ -147,6 +155,205 @@ describe('US-06 MyLibraryService', () => {
           borrowingBlocked: blocked,
         });
       }
+    });
+  });
+});
+
+const LOAN_ID = '7d2e3f4a-5b6c-4d7e-8f9a-0b1c2d3e4f5a';
+
+interface LoanRow {
+  id: string;
+  dueDate: Date;
+  extensionCount: number;
+  copy: { bookId: string };
+}
+
+function extendSetup({
+  loan = {
+    id: LOAN_ID,
+    dueDate: toDbDate('2026-10-20'),
+    extensionCount: 0,
+    copy: { bookId: book.id },
+  },
+  waiting = 0,
+}: { loan?: LoanRow | null; waiting?: number } = {}) {
+  const tx = {
+    $queryRaw: jest.fn().mockResolvedValue([]),
+    loan: {
+      findFirst: jest.fn().mockResolvedValue(loan),
+      update: jest.fn(({ data }: { data: { dueDate: Date } }) =>
+        Promise.resolve({
+          id: LOAN_ID,
+          dueDate: data.dueDate,
+          extensionCount: 1,
+        }),
+      ),
+    },
+    reservation: { count: jest.fn().mockResolvedValue(waiting) },
+  };
+  const prisma = {
+    $transaction: jest.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
+  };
+  const service = new MyLibraryService(
+    prisma as unknown as PrismaService,
+    {
+      get: jest.fn().mockResolvedValue(settings),
+    } as unknown as SettingsService,
+    { today: () => TODAY },
+    new FineCalculator(),
+    {} as MembersService,
+    {} as ReservationQueueService,
+    new ExtensionPolicy(),
+  );
+  return { service, prisma, tx };
+}
+
+describe('US-08 MyLibraryService', () => {
+  describe('extend', () => {
+    it('zaklene vrstico izposoje pred branjem in posodobitvijo v transakciji', async () => {
+      const { service, prisma, tx } = extendSetup();
+
+      await service.extend(MEMBER_ID, LOAN_ID);
+
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      const [strings, id] = tx.$queryRaw.mock.calls[0] as [
+        TemplateStringsArray,
+        string,
+      ];
+      expect(strings.join('?')).toMatch(
+        /FROM loan WHERE id = \?::uuid FOR UPDATE/,
+      );
+      expect(id).toBe(LOAN_ID);
+      const lock = tx.$queryRaw.mock.invocationCallOrder[0];
+      expect(lock).toBeLessThan(tx.loan.findFirst.mock.invocationCallOrder[0]);
+      expect(lock).toBeLessThan(tx.loan.update.mock.invocationCallOrder[0]);
+    });
+
+    it('AC1: premakne rok za 7 dni od trenutnega roka in poveča števec', async () => {
+      const { service, tx } = extendSetup();
+
+      await expect(service.extend(MEMBER_ID, LOAN_ID)).resolves.toEqual({
+        id: LOAN_ID,
+        dueDate: '2026-10-27',
+        extensionCount: 1,
+        maxExtensions: 2,
+        message: 'Izposoja je podaljšana do 27. 10. 2026.',
+      });
+      expect(tx.loan.update).toHaveBeenCalledWith({
+        where: { id: LOAN_ID },
+        data: {
+          dueDate: toDbDate('2026-10-27'),
+          extensionCount: { increment: 1 },
+        },
+      });
+    });
+
+    it('AC5: išče samo neprevzeto izposojo prijavljenega bralca, sicer 404', async () => {
+      const { service, tx } = extendSetup({ loan: null });
+
+      await expect(service.extend(MEMBER_ID, LOAN_ID)).rejects.toThrow(
+        new NotFoundException('Izposoja ne obstaja.'),
+      );
+      expect(tx.loan.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            id: LOAN_ID,
+            memberId: MEMBER_ID,
+            status: { not: 'RETURNED' },
+          },
+        }),
+      );
+      expect(tx.loan.update).not.toHaveBeenCalled();
+    });
+
+    it('AC4a: šteje samo čakajoče rezervacije drugih bralcev za isti naslov', async () => {
+      const { service, tx } = extendSetup({ waiting: 1 });
+
+      await expect(service.extend(MEMBER_ID, LOAN_ID)).rejects.toThrow(
+        new ConflictException(
+          'Izposoje ni mogoče podaljšati, ker naslov čaka drug bralec.',
+        ),
+      );
+      expect(tx.reservation.count).toHaveBeenCalledWith({
+        where: {
+          bookId: book.id,
+          status: 'WAITING',
+          memberId: { not: MEMBER_ID },
+        },
+      });
+      expect(tx.loan.update).not.toHaveBeenCalled();
+    });
+
+    it('AC3: pri 2 podaljšanjih vrne 409 in roka ne spremeni', async () => {
+      const { service, tx } = extendSetup({
+        loan: {
+          id: LOAN_ID,
+          dueDate: toDbDate('2026-10-20'),
+          extensionCount: 2,
+          copy: { bookId: book.id },
+        },
+      });
+
+      await expect(service.extend(MEMBER_ID, LOAN_ID)).rejects.toThrow(
+        new ConflictException(
+          'Izposoje ni mogoče več podaljšati, dosežena sta 2 podaljšanji.',
+        ),
+      );
+      expect(tx.loan.update).not.toHaveBeenCalled();
+    });
+
+    it('AC4b: zamujena izposoja vrne 409 in roka ne spremeni', async () => {
+      const { service, tx } = extendSetup({
+        loan: {
+          id: LOAN_ID,
+          dueDate: toDbDate('2026-10-11'),
+          extensionCount: 0,
+          copy: { bookId: book.id },
+        },
+      });
+
+      await expect(service.extend(MEMBER_ID, LOAN_ID)).rejects.toThrow(
+        new ConflictException(
+          'Zamujene izposoje ni mogoče podaljšati. Knjigo vrni v knjižnici.',
+        ),
+      );
+      expect(tx.loan.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loans', () => {
+    it('vrne števec, mejo in razlog, zakaj podaljšanje ni mogoče', async () => {
+      const { service, prisma } = setup({
+        dueDates: ['2026-10-07', '2026-10-20'],
+      });
+      prisma.reservation.groupBy.mockResolvedValue([
+        { bookId: book.id, _count: { _all: 1 } },
+      ]);
+
+      await expect(service.loans(MEMBER_ID)).resolves.toMatchObject([
+        { extensionCount: 0, maxExtensions: 2, extensionBlockedBy: 'OVERDUE' },
+        {
+          extensionCount: 0,
+          maxExtensions: 2,
+          extensionBlockedBy: 'WAITING_RESERVATION',
+        },
+      ]);
+      expect(prisma.reservation.groupBy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            bookId: { in: [book.id, book.id] },
+            status: 'WAITING',
+            memberId: { not: MEMBER_ID },
+          },
+        }),
+      );
+    });
+
+    it('brez izposoj ne sprašuje po rezervacijah', async () => {
+      const { service, prisma } = setup();
+
+      await expect(service.loans(MEMBER_ID)).resolves.toEqual([]);
+      expect(prisma.reservation.groupBy).not.toHaveBeenCalled();
     });
   });
 });

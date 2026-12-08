@@ -14,7 +14,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `backend/src/my-library/extension-policy.ts`, `backend/src/my-library/my-library.module.ts`
    - Testi: `backend/src/my-library/extension-policy.spec.ts`: AC1 (nov rok od trenutnega roka), AC2/AC3 (meja 1 in 2 iz nastavitev, besedilo s `plural()`), AC4a (čakajoča rezervacija), AC4b (rok včeraj zavrne, danes dovoli), vrstni red kršitev, `extension_days` iz nastavitev.
 
-4. [ ] **Servis: `extend()` in polja podaljšanja v `loans()`**
+4. [x] **Servis: `extend()` in polja podaljšanja v `loans()`**
    - Datoteke: `backend/src/my-library/my-library.service.ts`, `backend/src/my-library/dto/my-loan.dto.ts`, `backend/src/my-library/dto/extension.dto.ts`
    - Testi: `backend/src/my-library/my-library.service.spec.ts`: zaklep `FOR UPDATE` pred branjem in posodobitvijo (edini test sočasnosti), iskanje z `memberId` brez `RETURNED` → `NotFoundException` (AC5), štetje samo `WAITING` rezervacij drugih članov (AC4a), kršitev → `ConflictException` brez `update` (AC3, AC4), uspeh → nov rok in `increment: 1` (AC1), `loans()` vrne `extensionCount`, `maxExtensions`, `extensionBlockedBy`.
 
