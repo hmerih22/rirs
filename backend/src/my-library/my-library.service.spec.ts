@@ -16,6 +16,8 @@ const settings: Settings = {
   fineLimitCents: 500,
   maxActiveReservations: 3,
   pickupDays: 3,
+  extensionDays: 7,
+  maxExtensions: 2,
 };
 
 const book = {

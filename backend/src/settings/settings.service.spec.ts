@@ -25,7 +25,38 @@ describe('SettingsService', () => {
       fineLimitCents: 500,
       maxActiveReservations: 3,
       pickupDays: 3,
+      extensionDays: 7,
+      maxExtensions: 2,
     });
+  });
+
+  it('max_extensions sprejme 1 in 2', async () => {
+    const { service } = setup(
+      { ...DEFAULT_SETTINGS, max_extensions: '1' },
+      { ...DEFAULT_SETTINGS, max_extensions: '2' },
+    );
+
+    await expect(service.get()).resolves.toMatchObject({ maxExtensions: 1 });
+    await expect(service.reload()).resolves.toMatchObject({ maxExtensions: 2 });
+  });
+
+  it.each(['0', '3', 'abc'])(
+    'max_extensions = »%s« zavrne, ker baza dovoli največ 2 podaljšanji',
+    async (value) => {
+      const { service } = setup({ ...DEFAULT_SETTINGS, max_extensions: value });
+
+      await expect(service.get()).rejects.toThrow(
+        `max_extensions = »${value}« ni celo število od 1 do 2`,
+      );
+    },
+  );
+
+  it('extension_days mora biti pozitivno celo število', async () => {
+    const { service } = setup({ ...DEFAULT_SETTINGS, extension_days: '0' });
+
+    await expect(service.get()).rejects.toThrow(
+      'extension_days = »0« ni pozitivno celo število',
+    );
   });
 
   it('vrednosti prebere enkrat in jih nato vrača iz predpomnilnika', async () => {

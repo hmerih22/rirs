@@ -10,6 +10,8 @@ export interface Settings {
   fineLimitCents: number;
   maxActiveReservations: number;
   pickupDays: number;
+  extensionDays: number;
+  maxExtensions: number;
 }
 
 interface Rule {
@@ -27,6 +29,16 @@ const positiveInteger = {
   expected: 'pozitivno celo število',
 };
 
+function integerInRange(min: number, max: number) {
+  return {
+    parse: (value: string) => {
+      const n = /^\d+$/.test(value) ? Number(value) : NaN;
+      return Number.isSafeInteger(n) && n >= min && n <= max ? n : null;
+    },
+    expected: `celo število od ${min} do ${max}`,
+  };
+}
+
 const amount = {
   parse: parseCents,
   expected: 'znesek ≥ 0 z največ dvema decimalkama, npr. 0.10',
@@ -39,6 +51,10 @@ const RULES: Record<keyof Settings, Rule> = {
   fineLimitCents: { key: 'fine_limit', ...amount },
   maxActiveReservations: { key: 'max_active_reservations', ...positiveInteger },
   pickupDays: { key: 'pickup_days', ...positiveInteger },
+  extensionDays: { key: 'extension_days', ...positiveInteger },
+  // omejitev baze loan_extension_count_range dovoli največ 2 podaljšanji,
+  // zato višje vrednosti ne sprejmemo (znana omejitev v specifikaciji 001)
+  maxExtensions: { key: 'max_extensions', ...integerInRange(1, 2) },
 };
 
 function parseSettings(rows: { key: string; value: string }[]): Settings {

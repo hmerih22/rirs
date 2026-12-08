@@ -2,7 +2,7 @@
 
 Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vsaka konča z zelenimi testi svojega dela in commitom.
 
-1. [ ] **Nastavitvi `extension_days` in `max_extensions`**
+1. [x] **Nastavitvi `extension_days` in `max_extensions`**
    - Datoteke: `backend/src/settings/settings.service.ts`
    - Testi: `backend/src/settings/settings.service.spec.ts`: privzete vrednosti vsebujejo `extensionDays: 7`, `maxExtensions: 2`; `max_extensions` sprejme 1 in 2, zavrne 0, 3 in `abc`; `extension_days` zavrne 0.
 
