@@ -44,3 +44,6 @@ pids/
 Thumbs.db
 # osebne nastavitve Claude Code
 .claude/settings.local.json
+
+# posnetki MCP Playwright
+.playwright-mcp/
