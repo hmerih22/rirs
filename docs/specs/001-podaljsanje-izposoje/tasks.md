@@ -30,7 +30,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `frontend/src/features/me/ExtendButton.tsx`, `frontend/src/features/me/LoanTable.tsx`
    - Testi: brez novih (komponenta); preverjanje v nalogi 8.
 
-8. [ ] **Končno preverjanje**
+8. [x] **Končno preverjanje**
    - Backend: `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e`
    - Frontend: `npm run lint`, `npm test`, `npm run build`
    - MCP Playwright: Moja knjižnica kot `maja.kovac@example.com`, gumb, števec, sporočilo, posnetek zaslona.
