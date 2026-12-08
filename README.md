@@ -60,3 +60,36 @@ Predpogoj je Node.js 22 LTS (različica je v `.nvmrc`). Oba projekta uporabljata
 | `FRONTEND_ORIGIN` | backend | izvor frontenda, ki ga dovoli CORS, privzeto `http://localhost:3000` |
 | `NEXT_PUBLIC_API_URL` | frontend | naslov API, kot ga vidi brskalnik, vgradi se ob gradnji |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | seed | prvi administrator |
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo z AI agentom **Claude Code** (Anthropic).
+
+### Zagon
+
+```bash
+# namestitev (Windows PowerShell)
+irm https://claude.ai/install.ps1 | iex
+
+# zagon v korenu repozitorija
+cd rirs
+claude
+```
+
+Claude Code zaganjaj iz korena repozitorija, ker hooki uporabljajo relativne poti. Za MCP Playwright mora aplikacija teči (`docker compose up`).
+
+### Datoteke za agenta
+
+| Datoteka | Namen |
+|---|---|
+| `AGENTS.md` | glavna navodila: ukazi, struktura, dokumentacija, konvencije, pravila pred oddajo, zaščitene datoteke, varnostne omejitve |
+| `CLAUDE.md` | za Claude Code, uvozi `AGENTS.md` (`@AGENTS.md`) |
+| `.claude/settings.json` | dovoljenja (`deny`, `ask`) in hooki |
+| `.claude/hooks/lint-changed.mjs` | po urejanju datoteke zažene ESLint `--fix` in vrne napake agentu |
+| `.claude/hooks/guard-commands.mjs` | pred ukazom blokira nevarne ukaze (`rm -rf`, `git push --force`, `Remove-Item -Recurse -Force`, dostop do `.env`) |
+| `.claude/skills/nova-api-koncna-tocka/` | postopek za novo REST končno točko |
+| `.claude/skills/pisanje-testov/` | konvencije za enotne, e2e in frontend teste |
+| `.claude/skills/nova-stran/` | postopek za novo stran ali komponento |
+| `.claude/skills/nov-adr/` | postopek in predloga za nov ADR |
+| `.mcp.json` | MCP strežnik Playwright za preverjanje frontenda v brskalniku |
+| `docs/specs/001-podaljsanje-izposoje/` | primer specifikacijskega toka: `spec.md`, `plan.md`, `tasks.md` |

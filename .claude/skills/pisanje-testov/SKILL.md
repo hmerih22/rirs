@@ -51,6 +51,7 @@ Vzorec: `test/authors.e2e-spec.ts`.
   - napačna vloga → **404** (ne 403, US-01 AC5),
   - neobstoječ ID → 404.
 - `resetDatabase` izbriše vse tabele in teče samo na bazi `*_test`. Nikoli ga ne kliči drugje in ne spreminjaj preverjanja imena baze.
+- Ne piši e2e testov sočasnosti (hkratni klici). V CI so nestabilni. Zaklepe in transakcije preveri z enotnim testom.
 
 ## Testi frontenda (node:test)
 
