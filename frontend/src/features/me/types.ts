@@ -18,6 +18,21 @@ export interface MyLoan {
   overdueDays: number;
   fine: string;
   dueSoon: boolean;
+  // US-08: pravila podaljšanja preveri backend, frontend prikaže razlog
+  extensionCount: number;
+  maxExtensions: number;
+  extensionBlockedBy: ExtensionRule | null;
+}
+
+export type ExtensionRule = "OVERDUE" | "MAX_EXTENSIONS" | "WAITING_RESERVATION";
+
+// odgovor POST /me/loans/{id}/extend
+export interface ExtensionResult {
+  id: string;
+  dueDate: string;
+  extensionCount: number;
+  maxExtensions: number;
+  message: string;
 }
 
 export interface MyReservationItem extends MyReservation {

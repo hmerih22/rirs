@@ -1,6 +1,7 @@
 import { Badge } from "@/components/Badge";
 import { formatDate, formatMoney, plural } from "@/lib/format";
 import { BookCell } from "./BookCell";
+import { ExtendButton } from "./ExtendButton";
 import { cell, header, wide } from "./table";
 import type { MyLoan } from "./types";
 
@@ -44,6 +45,9 @@ export function LoanTable({ loans }: { loans: MyLoan[] }) {
             <th scope="col" className={header}>
               Stanje
             </th>
+            <th scope="col" className={`${header} text-right`}>
+              Podaljšanje
+            </th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-300">
@@ -62,6 +66,9 @@ export function LoanTable({ loans }: { loans: MyLoan[] }) {
               <td className={`${cell} ${wide}`}>{formatDate(loan.dueDate)}</td>
               <td className={cell}>
                 <LoanState loan={loan} />
+              </td>
+              <td className={`${cell} text-right`}>
+                <ExtendButton loan={loan} />
               </td>
             </tr>
           ))}

@@ -76,6 +76,7 @@ export const Messages = {
   },
   // izid preverjanja: oznaka z W-05, če je pravilo izpolnjeno, sicer razlog
   loans: {
+    notFound: 'Izposoja ne obstaja.',
     memberRequired: 'Izberi člana',
     memberNotBlocked: 'Član ni blokiran',
     memberBlocked: 'Član je blokiran.',
@@ -95,6 +96,15 @@ export const Messages = {
     copyLost: (inv: string) => `Izvod ${inv} je označen kot izgubljen.`,
     noSameTitle: 'Član nima izposojenega istega naslova',
     sameTitle: 'Član ima ta naslov že izposojen.',
+  },
+  // US-08: podaljšanje izposoje (specifikacija 001)
+  extensions: {
+    extended: (date: string) => `Izposoja je podaljšana do ${date}.`,
+    maxExtensions: (max: number) =>
+      `Izposoje ni mogoče več podaljšati, ${plural(max, ['doseženo je', 'dosežena sta', 'dosežena so', 'doseženih je'])} ${max} ${plural(max, ['podaljšanje', 'podaljšanji', 'podaljšanja', 'podaljšanj'])}.`,
+    waitingReservation:
+      'Izposoje ni mogoče podaljšati, ker naslov čaka drug bralec.',
+    overdue: 'Zamujene izposoje ni mogoče podaljšati. Knjigo vrni v knjižnici.',
   },
   returns: {
     notOnLoan: (inv: string) => `Izvod ${inv} ni izposojen`,

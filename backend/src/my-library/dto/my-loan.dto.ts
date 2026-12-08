@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { ExtensionRule } from '../extension-policy';
 import { BookRefDto } from './book-ref.dto';
 
 export class MyLoanDto {
@@ -37,4 +38,20 @@ export class MyLoanDto {
     example: false,
   })
   dueSoon: boolean;
+
+  @ApiProperty({ description: 'Extensions done so far', example: 1 })
+  extensionCount: number;
+
+  @ApiProperty({ description: 'Setting max_extensions', example: 2 })
+  maxExtensions: number;
+
+  @ApiProperty({
+    enum: ExtensionRule,
+    enumName: 'ExtensionRule',
+    nullable: true,
+    description:
+      'First rule that prevents an extension, null when the loan can be extended',
+    example: null,
+  })
+  extensionBlockedBy: ExtensionRule | null;
 }

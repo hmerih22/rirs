@@ -44,7 +44,7 @@ Frontend in backend sta ločena
 | `POST /knjige`, `PATCH /knjige/{id}`, `DELETE /knjige/{id}` | upravljanje kataloga | knjižničar |
 | `POST /izposoje` | evidentiranje izposoje | knjižničar |
 | `POST /izposoje/{id}/vrnitev` | vračilo z obračunom zamudnine | knjižničar |
-| `POST /izposoje/{id}/podaljsanje` | podaljšanje izposoje | bralec |
+| `POST /me/loans/{id}/extend` | podaljšanje lastne izposoje (US-08) | bralec |
 | `POST /rezervacije`, `DELETE /rezervacije/{id}` | rezervacija in preklic | bralec |
 | `GET /me/izposoje`, `GET /me/rezervacije` | pregled mojih podatkov | bralec |
 | `GET /zamudniki` | seznam zamudnikov | knjižničar |

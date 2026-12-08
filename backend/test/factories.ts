@@ -118,6 +118,7 @@ export function createLoan(
     copyId: string;
     status: LoanStatus;
     dueDate?: string;
+    extensionCount?: number;
     fineAmount?: string;
     finePaid?: boolean;
     fineWaived?: boolean;

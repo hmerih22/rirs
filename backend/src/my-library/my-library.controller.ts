@@ -1,6 +1,16 @@
-import { Controller, Get } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -10,11 +20,18 @@ import {
 import type { AuthUser } from '../auth/auth-user';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { Roles } from '../common/decorators/roles.decorator';
+import { Messages } from '../common/messages';
 import { Role } from '../generated/prisma/client';
+import { ExtensionDto } from './dto/extension.dto';
 import { MyLoanDto } from './dto/my-loan.dto';
 import { MyReservationItemDto } from './dto/my-reservation-item.dto';
 import { MySummaryDto } from './dto/my-summary.dto';
 import { MyLibraryService } from './my-library.service';
+
+// neveljaven id se obnaša kot neobstoječa izposoja
+const loanIdPipe = new ParseUUIDPipe({
+  exceptionFactory: () => new NotFoundException(Messages.loans.notFound),
+});
 
 @ApiTags('me')
 @ApiBearerAuth()
@@ -33,6 +50,28 @@ export class MyLibraryController {
   @ApiOkResponse({ type: [MyLoanDto] })
   loans(@CurrentUser() user: AuthUser): Promise<MyLoanDto[]> {
     return this.myLibrary.loans(user.id);
+  }
+
+  @Post('loans/:id/extend')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Extend an own active loan: move the due date by extension_days from the current due date (US-08)',
+  })
+  @ApiOkResponse({ type: ExtensionDto })
+  @ApiNotFoundResponse({
+    description:
+      'Loan does not exist, belongs to another member or is returned, or the caller is not a reader',
+  })
+  @ApiConflictResponse({
+    description:
+      'Loan is overdue, has max_extensions extensions, or the title has a waiting reservation of another reader',
+  })
+  extend(
+    @Param('id', loanIdPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ): Promise<ExtensionDto> {
+    return this.myLibrary.extend(user.id, id);
   }
 
   @Get('reservations')

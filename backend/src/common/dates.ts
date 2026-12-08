@@ -31,3 +31,9 @@ export function toDbDate(date: string): Date {
 export function fromDbDate(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+// »2026-10-27« → »27. 10. 2026«, kot formatDate na frontendu
+export function formatSlDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return `${day}. ${month}. ${year}`;
+}
