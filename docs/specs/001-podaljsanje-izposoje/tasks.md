@@ -22,7 +22,7 @@ Vir: [`plan.md`](plan.md), [`spec.md`](spec.md). Naloge se izvajajo po vrsti, vs
    - Datoteke: `backend/src/my-library/my-library.controller.ts`, `backend/test/factories.ts` (`extensionCount` v `createLoan`), `docs/04-arhitektura-in-tehnoloski-sklad.md`
    - Testi: `backend/test/extensions.e2e-spec.ts`: AC1–AC6, meje iz nastavitev, nespremenjen rok ob zavrnitvi (brez testa sočasnosti); `backend/test/my-library.e2e-spec.ts`: nova polja v `GET /me/loans`.
 
-6. [ ] **Frontend: tipi, hook in besedila**
+6. [x] **Frontend: tipi, hook in besedila**
    - Datoteke: `frontend/src/features/me/types.ts`, `frontend/src/features/me/hooks.ts` (`useExtendLoan`), `frontend/src/features/me/extension.ts`
    - Testi: `frontend/tests/extension.test.ts`: »Podaljšano N od M« (AC1, AC2), oznake gumba za vse razloge (AC3, AC4b).
 
