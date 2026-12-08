@@ -49,7 +49,7 @@ Vir: `docs/05-uporabniske-zgodbe.md` (US-08), funkcionalnost 8 v `docs/02-funkci
 | Primer | Besedilo |
 |---|---|
 | uspeh | »Izposoja je podaljšana do {datum}.« |
-| največ podaljšanj | »Izposoje ni mogoče več podaljšati, dosežena sta 2 podaljšanja.« |
+| največ podaljšanj | »Izposoje ni mogoče več podaljšati, dosežena sta 2 podaljšanji.« |
 | čakajoča rezervacija | »Izposoje ni mogoče podaljšati, ker naslov čaka drug bralec.« |
 | zamujena izposoja | »Zamujene izposoje ni mogoče podaljšati. Knjigo vrni v knjižnici.« |
 
