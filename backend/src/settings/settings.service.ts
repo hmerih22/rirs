@@ -1,6 +1,16 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Messages } from '../common/messages';
 import { parseCents } from '../common/money';
+import { fieldErrors } from '../common/validation';
 import { PrismaService } from '../prisma/prisma.service';
+import type { UpdateSettingsResultDto } from './dto/update-settings-result.dto';
+import {
+  settingChanges,
+  settingKey,
+  SettingValues,
+  settingValuesFromRows,
+  validateSettingValues,
+} from './setting-values';
 
 // pravila izposoje in rezervacij iz tabele setting, zneski v centih
 export interface Settings {
@@ -107,6 +117,43 @@ export class SettingsService {
   async reload(): Promise<Settings> {
     this.cached = parseSettings(await this.prisma.setting.findMany());
     return this.cached;
+  }
+
+  // US-15: vrednosti za stran Pravila, kot so shranjene
+  async values(): Promise<SettingValues> {
+    return settingValuesFromRows(await this.prisma.setting.findMany());
+  }
+
+  // US-15: vse vrednosti ali nobena (AC2), samo spremenjene v eni transakciji,
+  // nato osvežen predpomnilnik, da nova pravila veljajo takoj (AC6)
+  async update(input: SettingValues): Promise<UpdateSettingsResultDto> {
+    const result = validateSettingValues(input);
+    if ('errors' in result) throw fieldErrors(result.errors);
+    const { values } = result;
+
+    const changes = await this.prisma.$transaction(async (tx) => {
+      const previous = settingValuesFromRows(await tx.setting.findMany());
+      const changed = settingChanges(previous, values);
+      for (const { field, current } of changed) {
+        const key = settingKey(field);
+        await tx.setting.upsert({
+          where: { key },
+          create: { key, value: current },
+          update: { value: current },
+        });
+      }
+      return changed;
+    });
+
+    await this.reload();
+    return {
+      message:
+        changes.length > 0
+          ? Messages.settings.saved
+          : Messages.settings.unchanged,
+      values,
+      changes,
+    };
   }
 
   // ob zagonu samo izpiše napako, ker seed pravila zapiše šele po prvem zagonu
