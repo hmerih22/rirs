@@ -32,6 +32,12 @@ const staffMenu: MenuItem[] = [
   },
 ];
 
+// US-15: administrator ima še stran Pravila
+const adminMenu: MenuItem[] = [
+  ...staffMenu,
+  { href: "/pravila", label: "Pravila", match: ["/pravila"] },
+];
+
 function isActive(pathname: string, item: MenuItem) {
   return item.match.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
@@ -43,7 +49,13 @@ export function Header() {
   const user = useAuthStore((state) => state.user);
   const pathname = usePathname();
   const logout = useLogout();
-  const menu = !user ? [] : user.role === "READER" ? readerMenu : staffMenu;
+  const menu = !user
+    ? []
+    : user.role === "READER"
+      ? readerMenu
+      : user.role === "ADMIN"
+        ? adminMenu
+        : staffMenu;
 
   return (
     <header className="border-b border-zinc-300 bg-zinc-100">

@@ -49,7 +49,8 @@ Frontend in backend sta ločena
 | `GET /me/izposoje`, `GET /me/rezervacije` | pregled mojih podatkov | bralec |
 | `GET /zamudniki` | seznam zamudnikov | knjižničar |
 | `GET /statistika` | statistika knjižnice | administrator |
-| `PATCH /nastavitve`, `PATCH /clani/{id}/vloga` | pravila in vloge | administrator |
+| `GET /settings`, `PUT /settings` | pravila izposoje (US-15) | administrator |
+| `PATCH /members/{id}/role` | vloge članov | administrator |
 
 ### Lokalni zagon
 

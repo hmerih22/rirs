@@ -106,6 +106,15 @@ export const Messages = {
       'Izposoje ni mogoče podaljšati, ker naslov čaka drug bralec.',
     overdue: 'Zamujene izposoje ni mogoče podaljšati. Knjigo vrni v knjižnici.',
   },
+  // US-15: pravila izposoje (specifikacija 002)
+  settings: {
+    saved: 'Pravila so shranjena.',
+    unchanged: 'Nobeno pravilo ni spremenjeno.',
+    required: 'Vnesi vrednost.',
+    positiveInteger: 'Vnesi pozitivno celo število.',
+    amount: 'Vnesi znesek ≥ 0 z največ dvema decimalkama.',
+    maxExtensions: 'Največ podaljšanj je lahko 1 ali 2.',
+  },
   returns: {
     notOnLoan: (inv: string) => `Izvod ${inv} ni izposojen`,
   },
