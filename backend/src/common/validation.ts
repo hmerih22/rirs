@@ -51,6 +51,15 @@ export function fieldError(
   });
 }
 
+// več napak ob poljih, ki jih odkrije servis
+export function fieldErrors(errors: FieldErrors): BadRequestException {
+  return new BadRequestException({
+    statusCode: 400,
+    message: Messages.validation.invalidInput,
+    errors,
+  });
+}
+
 export function createValidationPipe(): ValidationPipe {
   return new ValidationPipe({
     whitelist: true,

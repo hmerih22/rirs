@@ -155,3 +155,101 @@ describe('SettingsService', () => {
     error.mockRestore();
   });
 });
+
+describe('SettingsService: urejanje pravil (US-15)', () => {
+  const values = {
+    loanPeriodDays: '21',
+    finePerDay: '0.10',
+    maxActiveLoans: '5',
+    fineLimit: '5.00',
+    maxExtensions: '2',
+    extensionDays: '7',
+    pickupDays: '3',
+    maxActiveReservations: '3',
+  };
+
+  function setupUpdate(stored: Record<string, string> = DEFAULT_SETTINGS) {
+    const findMany = jest.fn().mockResolvedValue(rows(stored));
+    const upsert = jest.fn().mockResolvedValue({});
+    const tx = { setting: { findMany, upsert } };
+    const $transaction = jest.fn((fn: (client: typeof tx) => unknown) =>
+      fn(tx),
+    );
+    const prisma = {
+      setting: { findMany },
+      $transaction,
+    } as unknown as PrismaService;
+    return { service: new SettingsService(prisma), upsert, $transaction };
+  }
+
+  it('values vrne vseh 8 pravil kot nize (AC1)', async () => {
+    const { service } = setupUpdate();
+
+    await expect(service.values()).resolves.toEqual(values);
+  });
+
+  it('neveljavna vrednost vrže 400 z napako pri polju in ne zapiše ničesar (AC2)', async () => {
+    const { service, upsert, $transaction } = setupUpdate();
+
+    await expect(
+      service.update({ ...values, loanPeriodDays: '0', maxExtensions: '3' }),
+    ).rejects.toMatchObject({
+      response: {
+        statusCode: 400,
+        errors: {
+          loanPeriodDays: 'Vnesi pozitivno celo število.',
+          maxExtensions: 'Največ podaljšanj je lahko 1 ali 2.',
+        },
+      },
+    });
+    expect($transaction).not.toHaveBeenCalled();
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('v transakciji zapiše samo spremenjena pravila in vrne prejšnje in nove vrednosti (AC4)', async () => {
+    const { service, upsert, $transaction } = setupUpdate();
+
+    const result = await service.update({
+      ...values,
+      loanPeriodDays: '30',
+      fineLimit: '6',
+    });
+
+    expect($transaction).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(upsert).toHaveBeenCalledWith({
+      where: { key: 'loan_period_days' },
+      create: { key: 'loan_period_days', value: '30' },
+      update: { value: '30' },
+    });
+    expect(result).toEqual({
+      message: 'Pravila so shranjena.',
+      values: { ...values, loanPeriodDays: '30', fineLimit: '6.00' },
+      changes: [
+        { field: 'loanPeriodDays', previous: '21', current: '30' },
+        { field: 'fineLimit', previous: '5.00', current: '6.00' },
+      ],
+    });
+  });
+
+  it('brez sprememb ne zapiše ničesar in to sporoči', async () => {
+    const { service, upsert } = setupUpdate();
+
+    await expect(service.update(values)).resolves.toMatchObject({
+      message: 'Nobeno pravilo ni spremenjeno.',
+      changes: [],
+    });
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('po shranjevanju osveži predpomnilnik, da nova pravila veljajo takoj (AC6)', async () => {
+    const { service } = setupUpdate();
+    const reload = jest
+      .spyOn(service, 'reload')
+      .mockResolvedValue({} as Awaited<ReturnType<SettingsService['reload']>>);
+
+    await service.update({ ...values, loanPeriodDays: '30' });
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});

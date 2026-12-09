@@ -50,6 +50,7 @@ Modul registriraj v `backend/src/app.module.ts` (seznam `imports`). Obstoječa d
 
 - Logika in poslovna pravila so v servisu ali v ločenem razredu pravil (`*-policy.ts`), nikoli v kontrolerju ali frontendu.
 - Dostop do baze prek `PrismaService`. Več povezanih zapisov spreminjaj v transakciji (`this.prisma.$transaction`).
+- Napake vhoda, ki jih odkrije šele servis, vrni kot 400 z napakami po poljih: `fieldError(polje, sporočilo)` za eno ali `fieldErrors({ ... })` za več (`common/validation.ts`), da jih frontend prikaže ob poljih.
 - Napake Prisme pretvori v izjeme: `isPrismaError(error, 'P2025')` → `NotFoundException`, `'P2002'` → `ConflictException`.
 - Današnji datum vzemi iz `ClockService`, ne iz `new Date()`.
 - Parametre pravil (rok, zamudnina, omejitve) beri iz `SettingsService`, ne kot konstante.
