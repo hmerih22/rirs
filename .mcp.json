@@ -9,6 +9,18 @@
         "@playwright/mcp@latest"
       ],
       "env": {}
+    },
+    "librarium": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "mcp-server/dist/index.js"
+      ],
+      "env": {
+        "LIBRARIUM_API_URL": "${LIBRARIUM_API_URL:-http://localhost:3001}",
+        "LIBRARIUM_EMAIL": "${LIBRARIUM_EMAIL}",
+        "LIBRARIUM_PASSWORD": "${LIBRARIUM_PASSWORD}"
+      }
     }
   }
 }

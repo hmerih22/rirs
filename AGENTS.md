@@ -122,3 +122,5 @@ Hooka ne nadomestita celotnega preverjanja: pred oddajo vseeno poženi ukaze iz 
 ## MCP
 
 V `.mcp.json` je strežnik **Playwright** (brskalnik). Uporabi ga za preverjanje sprememb v frontendu: odpri `http://localhost:3000`, se prijavi z demo uporabnikom iz `LOKALNI-ZAGON.md` (geslo `librarium-demo`), preveri stanja in naredi posnetek. Aplikacija mora teči (`docker compose up` ali `npm run dev`). Strežnik ne potrebuje gesel ali žetonov.
+
+Strežnik **librarium** (`mcp-server/`) je naš MCP strežnik: agent prek njega **uporablja** aplikacijo kot bralec (iskanje po katalogu, izposoje, podaljšanje, rezervacija; vira: podatkovni model in uporabniške zgodbe). Pred uporabo `cd mcp-server && npm ci && npm run build`. Prijavi se z ločenim računom agenta iz okoljskih spremenljivk `LIBRARIUM_EMAIL` in `LIBRARIUM_PASSWORD`; teh vrednosti nikoli ne zapisuj v repozitorij. Navodila so v `mcp-server/README.md`.
